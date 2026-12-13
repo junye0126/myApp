@@ -2,3 +2,8 @@ body { font-family: sans-serif; padding: 20px; }
 #result { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
 .card { width: 180px; border: 1px solid #ddd; border-radius: 8px; padding: 10px; text-align: center; }
 .card img { width: 100%; border-radius: 6px; }
+/*여기부터*/
+.card { cursor: pointer; }
+#modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); }
+#modalContent { background: #fff; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; margin: 5vh auto; padding: 20px; border-radius: 10px; }
+/*여기까지 추가*/
