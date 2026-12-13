@@ -133,3 +133,29 @@ $('#closeBtn, #modal').on('click', function (e) {
     $('#modal').fadeOut();
   }
 });
+
+// v1.3 추가: 처음 화면에 보여줄 유명한 칵테일 10개
+const popularNames = ['Margarita', 'Mojito', 'Old Fashioned', 'Negroni', 'Daiquiri', 'Cosmopolitan', 'Moscow Mule', 'Whiskey Sour', 'Manhattan', 'Gin Tonic'];
+
+async function showPopular() {
+  $('#result').text('칵테일로딩중');
+
+  try {
+    // 10개를 동시에 요청 (이름이 정확히 같은 결과를 우선으로 고름)
+    const list = await Promise.all(popularNames.map(async function (name) {
+      const res = await fetch(API + name);
+      const data = await res.json();
+      return data.drinks.find(function (d) {
+        return d.strDrink.toLowerCase() === name.toLowerCase();
+      }) || data.drinks[0];
+    }));
+
+    $('#result').empty();
+    list.forEach(function (drink) {
+      $('#result').append(makeCard(drink));
+    });
+  } catch (err) {
+    $('#result').text('불러오기에 실패했습니다.');
+  }
+}
+showPopular(); // 사이트를 켜면 바로 실행
