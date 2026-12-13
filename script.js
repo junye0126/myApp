@@ -1,8 +1,25 @@
 const API = 'https://www.thecocktaildb.com/api/json/v1/1/search.php?s=';
-const DETAIL_API = 'https://www.thecocktaildb.com/api/json/v1/1/lookup.php?i='; // 추가
+const DETAIL_API = 'https://www.thecocktaildb.com/api/json/v1/1/lookup.php?i=';
+
+// v1.2 추가: 즐겨찾기 목록 (새로고침해도 유지되게 localStorage에 저장)
+let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+let inFavView = false; // 지금 즐겨찾기 화면을 보고 있는지
+
+// v1.2 추가: 카드 하나를 만드는 함수 (검색 결과와 즐겨찾기 목록에서 같이 씀)
+function makeCard(drink) {
+  const card = $('<div class="card"></div>');
+  card.attr('data-id', drink.idDrink);
+  const isFav = favorites.some(function (f) { return f.idDrink === drink.idDrink; });
+  card.append('<button class="heart">' + (isFav ? '❤️' : '🤍') + '</button>');
+  card.append('<img src="' + drink.strDrinkThumb + '" alt="' + drink.strDrink + '">');
+  card.append('<h3>' + drink.strDrink + '</h3>');
+  card.append('<p>' + drink.strCategory + '</p>');
+  return card;
+}
 
 $('#searchBtn').on('click', async function () {
   const keyword = $('#searchInput').val().trim();
+  inFavView = false; // v1.2 추가 : 검색하면 즐겨찾기 화면은 사라짐
 
   // 아무것도 입력하지 않았다면? -> 검색어를 입력해주세요 출력
   if (keyword === '') {
@@ -26,12 +43,7 @@ $('#searchBtn').on('click', async function () {
     // 카드 만들어서 화면에 붙이기
     $('#result').empty();
     data.drinks.forEach(function (drink) {
-      const card = $('<div class="card"></div>');
-      card.attr('data-id', drink.idDrink); // ★ 추가
-      card.append('<img src="' + drink.strDrinkThumb + '" alt="' + drink.strDrink + '">');
-      card.append('<h3>' + drink.strDrink + '</h3>');
-      card.append('<p>' + drink.strCategory + '</p>');
-      $('#result').append(card);
+      $('#result').append(makeCard(drink)); // v1.2 수정: 카드 만드는 부분을 함수(makeCard)로 옮김
     });
   } catch (err) {
     // 요청 실패
@@ -39,7 +51,51 @@ $('#searchBtn').on('click', async function () {
   }
 });
 
-// 추가: 카드를 누르면 상세 정보 팝업
+// v1.2 추가: 하트 버튼 -> 즐겨찾기 담기/빼기
+$('#result').on('click', '.heart', function (e) {
+  e.stopPropagation(); // 하트를 눌렀을 때 상세 팝업이 같이 뜨지 않게 막기
+  const card = $(this).closest('.card');
+  const id = card.attr('data-id');
+  const index = favorites.findIndex(function (f) { return f.idDrink === id; });
+
+  if (index === -1) {
+    // 즐겨찾기에 없으면 담기
+    favorites.push({
+      idDrink: id,
+      strDrink: card.find('h3').text(),
+      strDrinkThumb: card.find('img').attr('src'),
+      strCategory: card.find('p').text()
+    });
+    $(this).text('❤️');
+  } else {
+    // 이미 있으면 빼기
+    favorites.splice(index, 1);
+    $(this).text('🤍');
+  }
+
+  localStorage.setItem('favorites', JSON.stringify(favorites));
+
+  // 즐겨찾기 화면에서 뺐으면 목록을 다시 그림
+  if (inFavView) {
+    showFavorites();
+  }
+});
+
+// v1.2 추가 코드: 즐겨찾기 모아보기
+function showFavorites() {
+  inFavView = true;
+  if (favorites.length === 0) {
+    $('#result').text('즐겨찾기한 칵테일이 없습니다.');
+    return;
+  }
+  $('#result').empty();
+  favorites.forEach(function (drink) {
+    $('#result').append(makeCard(drink));
+  });
+}
+$('#favBtn').on('click', showFavorites);
+
+// v1.1 추가 코드 : 카드를 누르면 상세 정보 팝업
 $('#result').on('click', '.card', async function () {
   const id = $(this).data('id');
   $('#modalBody').text('칵테일로딩중');
@@ -71,7 +127,7 @@ $('#result').on('click', '.card', async function () {
   }
 });
 
-// 추가: 닫기 버튼이나 바깥 어두운 곳을 누르면 팝업 닫기
+// v1.1 추가 : 닫기 버튼이나 바깥 어두운 곳을 누르면 팝업 닫기
 $('#closeBtn, #modal').on('click', function (e) {
   if (e.target === this) {
     $('#modal').fadeOut();

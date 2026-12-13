@@ -6,4 +6,8 @@ body { font-family: sans-serif; padding: 20px; }
 .card { cursor: pointer; }
 #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); }
 #modalContent { background: #fff; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; margin: 5vh auto; padding: 20px; border-radius: 10px; }
-/*여기까지 추가*/
+/*여기까지 v1.1 추가 코드*/
+/*여기부터*/
+.card { position: relative; }
+.heart { position: absolute; top: 14px; right: 14px; background: none; border: none; font-size: 22px; cursor: pointer; }
+/*여기까지 v1.2 추가 코드*/
